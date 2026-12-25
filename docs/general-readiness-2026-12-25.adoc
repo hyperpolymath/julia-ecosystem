@@ -18,7 +18,7 @@ These results describe the default branches. Fixes on the review branches are no
 
 == Update: the review branches at 07:43 UTC
 
-The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC, 22 repositories had a `claude/general-ready-1225` branch. This section takes that branch where there is one, and the default branch otherwise.
+For the state at 07:59 UTC, see "Second check of the branches". The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC, 22 repositories had a `claude/general-ready-1225` branch. This section takes that branch where there is one, and the default branch otherwise.
 
 *Fixed on the branches, not yet merged:*
 
@@ -41,6 +41,53 @@ The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC,
 * The clash count is still 60 names, or 62 with all 43 loaded. There are no method ambiguities between them and no overwritten methods reported.
 
 The registration order is unchanged.
+
+== Second check of the branches, 07:59 UTC
+
+`Cliodynamics` now uses `OrdinaryDiffEqTsit5` on its branch.
+
+*New blocker for two packages.* `HardwareResilience` went to 0.2.0 on its branch, but `LowLevel` and `Hyperpolymath` allow only `HardwareResilience = "0.1"`. The branches no longer resolve together. Changing both to `"0.1, 0.2"` in a scratch copy fixes that. With it, all 43 packages load in one session, and there are still 62 clashing names, no method ambiguities and no overwritten methods reported.
+
+`LowLevel` fails 4 tests with `HardwareResilience` 0.1.1 and the same 4 with 0.2.0, so the new version is not the cause. `test/e2e_test.jl` compares `g.status`, an enum, with the symbols `:active` and `:degraded`.
+
+=== Same version, different contents in the professional registry
+
+General and `julia-professional-registry` should not give one version number to two different trees. This table compares the tree recorded in the professional registry with the repository. "Code files changed" counts files in `src/`, `ext/`, `deps/` and `Project.toml` that differ between the registered tree and the review branch, or the default branch where there is no review branch.
+
+[cols="2,1,1,1,1",options="header"]
+|===
+| Package | Registered version | Version on the branch | Code files changed | Needs a new version
+| AcceleratorGate | 0.1.0 | 0.1.0 | 3 | yes
+| Axiom | 1.0.0 | 1.0.0 | 58 | yes
+| BowtieRisk | 1.0.0 | 1.0.0 | 18 | yes
+| Causals | 0.2.1 | 0.2.1 | 8 | yes
+| Cladistics | 0.1.0 | 0.1.0 | 18 | yes
+| Cliodynamics | 1.0.0 | 1.0.0 | 7 | yes
+| Cliometrics | 0.2.0 | 0.2.0 | 27 | yes
+| Exnovation | 1.0.1 | 1.0.1 | 3 | yes
+| FirmwareAudit | 0.1.1 | 0.1.2 | 2 | done on the branch
+| HackenbushGames | 1.1.0 | 1.1.0 | 15 | yes
+| HardwareResilience | 0.1.1 | 0.2.0 | 2 | done on the branch
+| InvestigativeJournalism | 0.1.1 | 0.1.1 | 4 | yes
+| JuliaPackageSpitter | 0.1.0 | 0.1.0 | 6 | yes
+| KnotTheory | 1.0.1 | 1.0.1 | 21 | yes
+| LowLevel | 0.1.1 | 0.1.1 | 1 | yes
+| PRComms | 0.1.0 | 0.1.0 | 18 | yes
+| PolyglotFormalisms | 1.1.0 | 1.1.0 | 33 | yes
+| QuantumCircuit | 0.1.1 | 0.1.1 | 1 | yes
+| SMTLib | 0.2.2 | 0.2.2 | 25 | yes
+| ShellIntegration | 0.1.1 | 0.1.1 | 2 | yes
+| SiliconCore | 0.1.1 | 0.1.1 | 1 | yes
+| SoftwareSovereign | 0.1.0 | 0.1.0 | 5 | yes
+| TradeUnionism | 0.1.0 | 0.1.0 | 16 | yes
+| ZeroProb | 0.1.1 | 0.1.1 | 4 | yes
+|===
+
+22 packages need a new version number before they are registered in General. `Causals`, `InvestigativeJournalism`, `LowLevel`, `SiliconCore` and `ZeroProb` have no code changes on the default branch; the differences there are documentation, tests or CI, but the tree still differs.
+
+`Axiology`, `EchoTypes`, `JuliaForChildren`, `PostDisciplinary`, `Skein` and `ViableSystems` already have a version the professional registry does not have. The other 14 are not in it.
+
+When these versions change, check the ranges in the packages that need them. A minor step below 1.0, as with `HardwareResilience`, falls outside a range such as `"0.1"`.
 
 == Blockers that stop more than one package
 

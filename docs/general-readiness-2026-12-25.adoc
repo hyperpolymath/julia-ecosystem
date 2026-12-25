@@ -1,0 +1,241 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= General registry readiness: how the packages fit together (2026-12-25)
+:toc: macro
+:toclevels: 2
+
+This page covers integration only: which package depends on which, what clashes, and the order to register them in.
+Reviews of each package on its own are on the branch `claude/general-ready-1225` in that package's repository.
+
+toc::[]
+
+== What was checked
+
+* `Project.toml` on the default branch of all 42 public `*.jl` repositories of hyperpolymath, plus `ZeroInflatedCounts.jl` and `ZenodoDeposits.jl` of metadatastician: 44 in all, cloned on 2026-12-25 at about 07:15 UTC.
+* The copies in `packages/` here, and `hyperpolymath/julia-professional-registry`.
+* A fresh clone of `JuliaRegistries/General` (15,105 entries) and the https://juliaregistries.github.io/RegistryCI.jl/stable/guidelines/[AutoMerge guidelines].
+
+These results describe the default branches. Fixes on the review branches are not counted.
+
+== Update: the review branches at 07:43 UTC
+
+For the state at 07:59 UTC, see "Second check of the branches". The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC, 22 repositories had a `claude/general-ready-1225` branch. This section takes that branch where there is one, and the default branch otherwise.
+
+*Fixed on the branches, not yet merged:*
+
+* `HackenbushGames` no longer lists the nine placeholder dependencies.
+* `Axiom` allows `SMTLib = "0.1, 0.2"`, and `Hyperpolymath` allows `Skein = "0.3, 0.4"`.
+* `Hyperpolymath` uses the uuid for `JuliaPackageSpitter` that its repository has. The professional registry still has the old one.
+* `JuliaForChildren` now defines the `trigger_event` it exports.
+
+*Still blocking:*
+
+* `PolyglotFormalisms` still lists the nine placeholder dependencies, so `Hyperpolymath` is still blocked by it.
+* The names of `JuliaForChildren` and `JuliaPackageSpitter`.
+* `ExactTests` has no code, and `CompositionalCounts` is still `0.1.0-DEV`.
+* The five names that are too close to one in General.
+
+*Results:*
+
+* All 43 packages other than `ExactTests` now resolve in one environment, with no edits.
+* 39 of them load in one session, including `ZeroInflatedCounts` with R installed. The other four are the ones that need `DifferentialEquations`. With one change to `Cliodynamics` they load too, so all 43 do; see "Why Cliodynamics does not load beside the others".
+* The clash count is still 60 names, or 62 with all 43 loaded. There are no method ambiguities between them and no overwritten methods reported.
+
+The registration order is unchanged.
+
+== Second check of the branches, 07:59 UTC
+
+`Cliodynamics` now uses `OrdinaryDiffEqTsit5` on its branch.
+
+*New blocker for two packages.* `HardwareResilience` went to 0.2.0 on its branch, but `LowLevel` and `Hyperpolymath` allow only `HardwareResilience = "0.1"`. The branches no longer resolve together. Changing both to `"0.1, 0.2"` in a scratch copy fixes that. With it, all 43 packages load in one session, and there are still 62 clashing names, no method ambiguities and no overwritten methods reported.
+
+`LowLevel` fails 4 tests with `HardwareResilience` 0.1.1 and the same 4 with 0.2.0, so the new version is not the cause. `test/e2e_test.jl` compares `g.status`, an enum, with the symbols `:active` and `:degraded`.
+
+=== Same version, different contents in the professional registry
+
+General and `julia-professional-registry` should not give one version number to two different trees. This table compares the tree recorded in the professional registry with the repository. "Code files changed" counts files in `src/`, `ext/`, `deps/` and `Project.toml` that differ between the registered tree and the review branch, or the default branch where there is no review branch.
+
+[cols="2,1,1,1,1",options="header"]
+|===
+| Package | Registered version | Version on the branch | Code files changed | Needs a new version
+| AcceleratorGate | 0.1.0 | 0.1.0 | 3 | yes
+| Axiom | 1.0.0 | 1.0.0 | 58 | yes
+| BowtieRisk | 1.0.0 | 1.0.0 | 18 | yes
+| Causals | 0.2.1 | 0.2.1 | 8 | yes
+| Cladistics | 0.1.0 | 0.1.0 | 18 | yes
+| Cliodynamics | 1.0.0 | 1.0.0 | 7 | yes
+| Cliometrics | 0.2.0 | 0.2.0 | 27 | yes
+| Exnovation | 1.0.1 | 1.0.1 | 3 | yes
+| FirmwareAudit | 0.1.1 | 0.1.2 | 2 | done on the branch
+| HackenbushGames | 1.1.0 | 1.1.0 | 15 | yes
+| HardwareResilience | 0.1.1 | 0.2.0 | 2 | done on the branch
+| InvestigativeJournalism | 0.1.1 | 0.1.1 | 4 | yes
+| JuliaPackageSpitter | 0.1.0 | 0.1.0 | 6 | yes
+| KnotTheory | 1.0.1 | 1.0.1 | 21 | yes
+| LowLevel | 0.1.1 | 0.1.1 | 1 | yes
+| PRComms | 0.1.0 | 0.1.0 | 18 | yes
+| PolyglotFormalisms | 1.1.0 | 1.1.0 | 33 | yes
+| QuantumCircuit | 0.1.1 | 0.1.1 | 1 | yes
+| SMTLib | 0.2.2 | 0.2.2 | 25 | yes
+| ShellIntegration | 0.1.1 | 0.1.1 | 2 | yes
+| SiliconCore | 0.1.1 | 0.1.1 | 1 | yes
+| SoftwareSovereign | 0.1.0 | 0.1.0 | 5 | yes
+| TradeUnionism | 0.1.0 | 0.1.0 | 16 | yes
+| ZeroProb | 0.1.1 | 0.1.1 | 4 | yes
+|===
+
+22 packages need a new version number before they are registered in General. `Causals`, `InvestigativeJournalism`, `LowLevel`, `SiliconCore` and `ZeroProb` have no code changes on the default branch; the differences there are documentation, tests or CI, but the tree still differs.
+
+`Axiology`, `EchoTypes`, `JuliaForChildren`, `PostDisciplinary`, `Skein` and `ViableSystems` already have a version the professional registry does not have. The other 14 are not in it.
+
+When these versions change, check the ranges in the packages that need them. A minor step below 1.0, as with `HardwareResilience`, falls outside a range such as `"0.1"`.
+
+== Blockers that stop more than one package
+
+. *Names General will not auto-merge.* A name may not contain "julia" or start with "Ju". This stops `JuliaForChildren` and `JuliaPackageSpitter`, and `Hyperpolymath`, which depends on both. `JuliaForChildren` also lives in a repository called `JuliaKids.jl`, and the URL must end in `/PackageName.jl.git`. Each needs a new name, or a manual merge by a General maintainer.
+. *Placeholder weak dependencies.* `HackenbushGames` and `PolyglotFormalisms` list nine packages with made-up uuids (`11111111-1111-...` to `99999999-9999-...`): `TPUCompute`, `NPUAccel`, `DSPLibs`, `FPGASynthesis`, `VPURuntime`, `QPUInterface`, `PPUCompute`, `MathAccel`, `CryptoAccel`. None is in General. RegistryTools, which Registrator runs, looks up every weak dependency in the registry, so both packages would be refused, and `Hyperpolymath` after them.
+. *`AcceleratorGate` is not registered.* Seven packages need it: `Cladistics`, `HackenbushGames`, `KnotTheory`, `LowLevel`, `PolyglotFormalisms`, `QuantumCircuit` and `Hyperpolymath`. `CoprocessorRuntime` has it as a weak dependency.
+. *`JuliaPackageSpitter` has two uuids.* The repository says `81dd1219-803c-8eeb-85ea-39cf86282952`. `Hyperpolymath`, the professional registry and the copy here say `772df90b-d426-497b-8682-0a765d4f8c0b`.
+. *Two version ranges miss the current version.* `Hyperpolymath` allows `Skein = "0.3"` but Skein is 0.4.0. `Axiom` allows `SMTLib = "0.1"` (weak) but SMTLib is 0.2.2.
+
+== Blockers that stop one package
+
+* `ExactTests`: no `src/ExactTests.jl` and no `test/runtests.jl`. It holds only proofs, so it cannot load.
+* `CompositionalCounts`: the version is `0.1.0-DEV`. Prerelease versions are refused.
+* Names too close to one already in General, so a maintainer must agree or the name must change: `Causals` (`Causal`), `QuantumCircuit` (`QuantumCircuits`), `Axiom` (`Atom`), `SMTLib` (`MHLib`, `SASLib`, `MQLib`), `Skein` (`Skelia`, `Skia`). All five break the edit-distance rules. `Causals` (2.45) and `QuantumCircuit` (2.12) also fail the visual-distance rule, which needs more than 2.5; it was run only against names within two edits.
+
+Not blockers, but worth adding:
+
+* `Cliometrics` and `PolyglotFormalisms` have no `[compat]` for the weak dependencies `AMDGPU`, `CUDA`, `KernelAbstractions` and `Metal`. The AutoMerge source checks `Deps.toml` only, so this does not stop them.
+* Standard libraries without `[compat]`, such as `LinearAlgebra` or `Dates`. AutoMerge exempts these.
+* `EpistemicTypes`, `ResidualEvidenceTypes` and `ZenodoDeposits` allow `SHA = "0.7"` only. Julia 1.13 ships SHA 1.0.0, so Pkg warns and ignores the entry. `"0.7, 1"` fixes it.
+
+== The map
+
+Only links between these packages are shown. "Weak" means a weak dependency.
+
+[cols="2,1,4",options="header"]
+|===
+| Package | Version | Needs
+| Axiom | 1.0.0 | SMTLib (weak)
+| Cladistics | 0.1.0 | AcceleratorGate
+| CoprocessorRuntime | 0.1.0 | AcceleratorGate (weak)
+| EpistemicTypes | 0.1.0 | CoprocessorRuntime (weak)
+| HackenbushGames | 1.1.0 | AcceleratorGate
+| InvestigativeJournalism | 0.1.1 | Causals, Cliodynamics, ZeroProb
+| KnotTheory | 1.0.1 | AcceleratorGate
+| LowLevel | 0.1.1 | AcceleratorGate, HardwareResilience, SiliconCore
+| PolyglotFormalisms | 1.1.0 | AcceleratorGate
+| PostDisciplinary | 0.1.1 | Axiology, Cladistics, Cliodynamics
+| QuantumCircuit | 0.1.1 | AcceleratorGate
+| Skein | 0.4.0 | KnotTheory (weak)
+| TradeUnionism | 0.1.0 | BowtieRisk, Exnovation, PRComms
+| Hyperpolymath | 0.1.1 | 29 packages: all in this table except CoprocessorRuntime and EpistemicTypes, plus AcceleratorGate, Axiology, BowtieRisk, Causals, Cliodynamics, Cliometrics, Exnovation, FirmwareAudit, HardwareResilience, JuliaForChildren, JuliaPackageSpitter, PRComms, SMTLib, ShellIntegration, SiliconCore, SoftwareSovereign, ViableSystems, ZeroProb
+|===
+
+The other packages need none of the 44.
+
+* Cycles: none.
+* Two packages sharing a uuid: none.
+* `[sources]` sections: none.
+* Strong dependencies missing from General, other than these packages: none.
+* None of the 44 is in General yet, by name or uuid.
+* Every repository has a `LICENSE` file with the Mozilla Public License text.
+
+== Registration order
+
+Every package in a step can go in together, once the step before it is merged in General.
+
+Step 1, needs nothing here::
+`AcceleratorGate` first, then `SMTLib`, `SiliconCore`, `HardwareResilience`, `Axiology`, `Cliodynamics`, `Causals`, `ZeroProb`, `BowtieRisk`, `Exnovation`, `PRComms` (others wait for these).
+Then in any order: `Apodeixis`, `Cliometrics`, `CompositionalCounts`, `CompositionalDA`, `ContrastFamilies`, `EchoTypes`, `ExactCounts`, `FirmwareAudit`, `MacroPower`, `Protoctist`, `ResidualEvidenceTypes`, `ShellIntegration`, `SoftwareSovereign`, `ViableSystems`, `ZenodoDeposits`, `ZeroInflatedCounts`.
+Step 2::
+`Axiom`, `Cladistics`, `CoprocessorRuntime`, `InvestigativeJournalism`, `KnotTheory`, `LowLevel`, `QuantumCircuit`, `TradeUnionism`; `HackenbushGames` and `PolyglotFormalisms` once the placeholders are gone.
+Step 3::
+`EpistemicTypes`, `PostDisciplinary`, `Skein`.
+Step 4::
+`Hyperpolymath`, last, after every one of its 29 dependencies.
+Held::
+`JuliaForChildren` and `JuliaPackageSpitter` (names), `ExactTests` (no code).
+
+The blockers above still apply inside each step.
+
+== The copies in this repository
+
+Register from the stand-alone repositories, not from `packages/` here. `REGISTRY-SUBMISSIONS.adoc` gives commands with `subdir=packages/...`, and now carries a warning not to use them. They would publish the older copies, some with the wrong uuid, and the URL would fail the `/PackageName.jl.git` rule.
+
+*Different uuid here from the stand-alone repository (11):* `Causals`, `FirmwareAudit`, `HardwareResilience`, `InvestigativeJournalism`, `JuliaPackageSpitter` (in `JuliaPackage-Reuse-Audit.jl`), `LowLevel`, `QuantumCircuit`, `SMTLib` (also nested in `Axiom.jl/packages/`), `ShellIntegration`, `SiliconCore`, `ZeroProb`.
+
+*Lower version here:* `Axiology` 0.1.0 (0.1.1), `Causals` 0.2.0 (0.2.1), `FirmwareAudit` 0.1.0 (0.1.1), `HardwareResilience` 0.1.0 (0.1.1), `Hyperpolymath` 0.1.0 (0.1.1), `InvestigativeJournalism` 0.1.0 (0.1.1), `JuliaForChildren` 0.1.0 (0.1.1), `LowLevel` 0.1.0 (0.1.1), `PostDisciplinary` 0.1.0 (0.1.1), `QuantumCircuit` 0.1.0 (0.1.1), `SMTLib` 0.2.0 (0.2.2), `ShellIntegration` 0.1.0 (0.1.1), `SiliconCore` 0.1.0 (0.1.1), `Skein` 0.3.1 (0.4.0), `ViableSystems` 0.1.0 (0.1.1), `ZeroProb` 0.1.0 (0.1.1).
+
+*Same version, but `src/` differs:* `AcceleratorGate`, `Axiom`, `BowtieRisk`, `Cliodynamics`, `Cliometrics`, `Exnovation`, `JuliaPackageSpitter`, `KnotTheory`, `PRComms`, `PolyglotFormalisms`, `SoftwareSovereign`, `TradeUnionism`.
+
+*Same version and same `src/`:* `Cladistics`, `HackenbushGames`, `MacroPower`.
+
+*Only here, with no public stand-alone repository found:* `MinixSDK` 0.1.0, `ProvenCrypto` 0.1.2 (needs `AcceleratorGate`), `Lithoglyph` 0.1.0. Each needs its own `Name.jl` repository before General. `ProvenCrypto` would go in step 2.
+
+== The professional registry
+
+`hyperpolymath/julia-professional-registry` holds 41 packages. Its uuids match the stand-alone repositories, except `JuliaPackageSpitter`.
+
+* Behind the repositories: `Axiology` 0.1.0, `EchoTypes` 0.2.0 (now 0.4.0), `JuliaForChildren` 0.1.0, `PostDisciplinary` 0.1.0, `Skein` 0.3.1 (now 0.4.0), `ViableSystems` 0.1.0.
+* Its README lists `Hyperpolymath`, `Lithoglyph`, `MacroPower`, `MinixSDK` and `ProvenCrypto`, but the registry has no entry for them.
+* Its README gives old versions for some packages, such as `KnotTheory` 0.1.0 (the entry is 1.0.1).
+
+== Loading everything together
+
+Run with Julia 1.13.5 on Linux x86_64, using `Pkg.develop` on every package in one environment.
+
+. *All 44 as they are: fails.* `ExactTests` has no `src/ExactTests.jl`.
+. *42, without `ExactTests` and `Hyperpolymath`: fails.* `Axiom` limits `SMTLib` to 0.1 and it is 0.2.2.
+. *43, without `ExactTests`, with three edits in a scratch copy: resolves.* The edits were `Axiom`: `SMTLib = "0.2"`; `Hyperpolymath`: `Skein = "0.4"` and the `81dd1219-...` uuid for `JuliaPackageSpitter`.
+
+So those three edits, plus leaving out `ExactTests`, are enough for everything to resolve together. They are not made in the packages: `Axiom` and `Hyperpolymath` still need them. `AxiomSMTExt` loads with SMTLib 0.2.2, but its behaviour was not tested.
+
+=== Loading
+
+The packages were loaded one after another in one Julia session, in the 43-package environment above.
+
+* 38 load beside each other.
+* `ZeroInflatedCounts` loads only where R is installed, because `RCall` is a strong dependency. It failed without R, and loaded after `apt-get install r-base-core`. Whether General's AutoMerge machine has R was not checked; if it does not, the load check will fail.
+* `Cliodynamics`, and `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath`, which need it: do not load in the shared environment. See the next section.
+* These extensions between the packages load: `Axiom` with `SMTLib`, `Skein` with `KnotTheory`, `CoprocessorRuntime` with `AcceleratorGate`, `EpistemicTypes` with `CoprocessorRuntime`.
+* GPU and placeholder extensions, and the packages' own test suites: not run here.
+
+=== Why Cliodynamics does not load beside the others
+
+`Cliodynamics` needs `DifferentialEquations`, which needs `LinearSolve`. In the shared environment Pkg picks `LinearSolve` 2.39.1, which fails to compile on Julia 1.13.5 (`KLU cannot factor an empty matrix`). `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath` fail with it.
+
+The old version comes from `SoftwareSovereign`, which allows only `LMDB = "0.2"`. LMDB 0.2 needs an old `CEnum`, and that holds back the whole solver stack. `Cliodynamics` with `LMDB` 0.2 gets `LinearSolve` 2.39.1; without it, 3.87.0. The other packages tried beside `Cliodynamics` did not cause this. `TradeUnionism` could not be tried on its own.
+
+Two fixes, each tried in a scratch copy only:
+
+* *`SoftwareSovereign`: `LMDB = "0.2, 2, 3"`.* Its tests give the same result with LMDB 3.0.2 as with 0.2.1: 108 pass and 10 error both times. The 10 errors are `LICENSE_GROUPS` and `LicenseCategory` not being defined in `test/e2e_test.jl` and `test/property_test.jl`. They need their own fix.
+* *`Cliodynamics`: depend on `OrdinaryDiffEqTsit5` instead of `DifferentialEquations`.* It uses only `ODEProblem`, `solve` and `Tsit5`. This takes two lines in `Project.toml` and one `using` line. Its test suite passes, and the environment drops from 263 packages to 119.
+
+The second is the better fix, and both are worth making. With the second fix, on top of the review branches, all 43 packages load in one session, including these four. Alone, with `DifferentialEquations`, `Cliodynamics` also loads.
+
+=== Name clashes
+
+These 38 packages export 60 names that mean different things in two packages. Loading both is safe. After `using` both, Julia refuses the bare name and asks for `Package.name`. None of this blocks registration.
+
+[cols="2,4",options="header"]
+|===
+| Packages | Names
+| AcceleratorGate, Axiom | 46 names: the whole backend set, such as `AbstractBackend`, `CUDABackend`, `current_backend`, `set_backend!`, `detect_gpu`, `@with_backend`
+| KnotTheory, Skein | `GaussCode`, `crossing_number`, `seifert_circles`, `writhe`
+| CompositionalCounts, CompositionalDA | `bh_adjust`, `validate_counts`
+| AcceleratorGate, SiliconCore | `detect_platform`
+| Axiology, EpistemicTypes | `verify_receipt`
+| Axiom, ZenodoDeposits | `validate_metadata`
+| BowtieRisk, Exnovation | `Barrier`
+| BowtieRisk, HackenbushGames | `to_graphviz`
+| BowtieRisk, SMTLib | `evaluate`
+| CompositionalDA, EchoTypes | `Provenance`
+| ExactCounts, ResidualEvidenceTypes | `EXACT`
+|===
+
+* `Axiom` carries its own copy of the backend code, in `src/vendored/AcceleratorGateVendored.jl` and `src/backends/abstract.jl`, so its backend types are not those of `AcceleratorGate`. Depending on `AcceleratorGate` would remove 46 of the 60 clashes.
+* With all 43 loaded there are two more: `Event` in `BowtieRisk` and `InvestigativeJournalism`, and `vql_query` in `InvestigativeJournalism` and `PostDisciplinary`. `ZeroInflatedCounts` also exports `Provenance`.
+* `Exnovation` exports `Complex`, which hides `Base.Complex` for anyone who writes `using Exnovation`.
+* Exported but not defined: `System2` to `System5` in `ViableSystems`, `AxiologicalAlignment` in `PostDisciplinary`, and `trigger_event` in `JuliaForChildren`.
+* Method ambiguities between the 38, by `Test.detect_ambiguities`: none. Overwritten methods, with `--warn-overwrite=yes`: none reported.

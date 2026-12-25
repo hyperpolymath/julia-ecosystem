@@ -37,8 +37,8 @@ The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC,
 *Results:*
 
 * All 43 packages other than `ExactTests` now resolve in one environment, with no edits.
-* 39 of them load in one session, including `ZeroInflatedCounts` with R installed. The other four are the ones that need `DifferentialEquations`; see "Loading".
-* The clash count is still 60 names.
+* 39 of them load in one session, including `ZeroInflatedCounts` with R installed. The other four are the ones that need `DifferentialEquations`. With one change to `Cliodynamics` they load too, so all 43 do; see "Why Cliodynamics does not load beside the others".
+* The clash count is still 60 names, or 62 with all 43 loaded. There are no method ambiguities between them and no overwritten methods reported.
 
 The registration order is unchanged.
 
@@ -165,7 +165,7 @@ Two fixes, each tried in a scratch copy only:
 * *`SoftwareSovereign`: `LMDB = "0.2, 2, 3"`.* Its tests give the same result with LMDB 3.0.2 as with 0.2.1: 108 pass and 10 error both times. The 10 errors are `LICENSE_GROUPS` and `LicenseCategory` not being defined in `test/e2e_test.jl` and `test/property_test.jl`. They need their own fix.
 * *`Cliodynamics`: depend on `OrdinaryDiffEqTsit5` instead of `DifferentialEquations`.* It uses only `ODEProblem`, `solve` and `Tsit5`. This takes two lines in `Project.toml` and one `using` line. Its test suite passes, and the environment drops from 263 packages to 119.
 
-The second is the better fix, and both are worth making. The load of all four with the second fix was still running when this was written.
+The second is the better fix, and both are worth making. With the second fix, on top of the review branches, all 43 packages load in one session, including these four. Alone, with `DifferentialEquations`, `Cliodynamics` also loads.
 
 === Name clashes
 
@@ -188,7 +188,7 @@ These 38 packages export 60 names that mean different things in two packages. Lo
 |===
 
 * `Axiom` carries its own copy of the backend code, in `src/vendored/AcceleratorGateVendored.jl` and `src/backends/abstract.jl`, so its backend types are not those of `AcceleratorGate`. Depending on `AcceleratorGate` would remove 46 of the 60 clashes.
-* From the source only, not from loading: `BowtieRisk` and `InvestigativeJournalism` both export `Event`; `InvestigativeJournalism` and `PostDisciplinary` both export `vql_query`; `ZeroInflatedCounts` also exports `Provenance`.
+* With all 43 loaded there are two more: `Event` in `BowtieRisk` and `InvestigativeJournalism`, and `vql_query` in `InvestigativeJournalism` and `PostDisciplinary`. `ZeroInflatedCounts` also exports `Provenance`.
 * `Exnovation` exports `Complex`, which hides `Base.Complex` for anyone who writes `using Exnovation`.
-* Exported but not defined: `System2` to `System5` in `ViableSystems`, and `trigger_event` in `JuliaForChildren`.
+* Exported but not defined: `System2` to `System5` in `ViableSystems`, `AxiologicalAlignment` in `PostDisciplinary`, and `trigger_event` in `JuliaForChildren`.
 * Method ambiguities between the 38, by `Test.detect_ambiguities`: none. Overwritten methods, with `--warn-overwrite=yes`: none reported.

@@ -1,5 +1,12 @@
 == Julia General Registry Submissions
 
+[WARNING]
+====
+Do not register from this page. It is out of date: it points at the copies in `packages/`, several of which have an older version or a different uuid from their own repository, and General needs a URL that ends in `/PackageName.jl.git`.
+
+Register from the stand-alone repositories, in the order given in link:docs/general-readiness-2026-12-25.adoc[General registry readiness].
+====
+
 == SPDX-License-Identifier: CC-BY-SA-4.0
 
 == 

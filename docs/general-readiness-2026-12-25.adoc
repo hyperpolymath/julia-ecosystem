@@ -114,7 +114,7 @@ The blockers above still apply inside each step.
 
 == The copies in this repository
 
-Register from the stand-alone repositories, not from `packages/` here. `REGISTRY-SUBMISSIONS.adoc` still says to register with `subdir=packages/...`. That would publish the older copies, some with the wrong uuid, and the URL would fail the `/PackageName.jl.git` rule.
+Register from the stand-alone repositories, not from `packages/` here. `REGISTRY-SUBMISSIONS.adoc` gives commands with `subdir=packages/...`, and now carries a warning not to use them. They would publish the older copies, some with the wrong uuid, and the URL would fail the `/PackageName.jl.git` rule.
 
 *Different uuid here from the stand-alone repository (11):* `Causals`, `FirmwareAudit`, `HardwareResilience`, `InvestigativeJournalism`, `JuliaPackageSpitter` (in `JuliaPackage-Reuse-Audit.jl`), `LowLevel`, `QuantumCircuit`, `SMTLib` (also nested in `Axiom.jl/packages/`), `ShellIntegration`, `SiliconCore`, `ZeroProb`.
 

@@ -19,7 +19,7 @@ These results describe the default branches. Fixes on the review branches are no
 == Blockers that stop more than one package
 
 . *Names General will not auto-merge.* A name may not contain "julia" or start with "Ju". This stops `JuliaForChildren` and `JuliaPackageSpitter`, and `Hyperpolymath`, which depends on both. `JuliaForChildren` also lives in a repository called `JuliaKids.jl`, and the URL must end in `/PackageName.jl.git`. Each needs a new name, or a manual merge by a General maintainer.
-. *Placeholder weak dependencies.* `HackenbushGames` and `PolyglotFormalisms` list nine packages with made-up uuids (`11111111-1111-...` to `99999999-9999-...`): `TPUCompute`, `NPUAccel`, `DSPLibs`, `FPGASynthesis`, `VPURuntime`, `QPUInterface`, `PPUCompute`, `MathAccel`, `CryptoAccel`. None is in General. This stops both packages, and `Hyperpolymath` after them.
+. *Placeholder weak dependencies.* `HackenbushGames` and `PolyglotFormalisms` list nine packages with made-up uuids (`11111111-1111-...` to `99999999-9999-...`): `TPUCompute`, `NPUAccel`, `DSPLibs`, `FPGASynthesis`, `VPURuntime`, `QPUInterface`, `PPUCompute`, `MathAccel`, `CryptoAccel`. None is in General. RegistryTools, which Registrator runs, looks up every weak dependency in the registry, so both packages would be refused, and `Hyperpolymath` after them.
 . *`AcceleratorGate` is not registered.* Seven packages need it: `Cladistics`, `HackenbushGames`, `KnotTheory`, `LowLevel`, `PolyglotFormalisms`, `QuantumCircuit` and `Hyperpolymath`. `CoprocessorRuntime` has it as a weak dependency.
 . *`JuliaPackageSpitter` has two uuids.* The repository says `81dd1219-803c-8eeb-85ea-39cf86282952`. `Hyperpolymath`, the professional registry and the copy here say `772df90b-d426-497b-8682-0a765d4f8c0b`.
 . *Two version ranges miss the current version.* `Hyperpolymath` allows `Skein = "0.3"` but Skein is 0.4.0. `Axiom` allows `SMTLib = "0.1"` (weak) but SMTLib is 0.2.2.
@@ -28,11 +28,13 @@ These results describe the default branches. Fixes on the review branches are no
 
 * `ExactTests`: no `src/ExactTests.jl` and no `test/runtests.jl`. It holds only proofs, so it cannot load.
 * `CompositionalCounts`: the version is `0.1.0-DEV`. Prerelease versions are refused.
-* `Cliometrics`: no `[compat]` for the weak dependencies `AMDGPU`, `CUDA`, `KernelAbstractions` and `Metal`.
-* `PolyglotFormalisms`: the same four, besides the nine placeholders.
 * Names too close to one already in General, so a maintainer must agree or the name must change: `Causals` (`Causal`), `QuantumCircuit` (`QuantumCircuits`), `Axiom` (`Atom`), `SMTLib` (`MHLib`, `SASLib`, `MQLib`), `Skein` (`Skelia`, `Skia`). This used the two edit-distance rules only. The visual-distance rule was not run.
 
-The compat findings on weak dependencies follow the rule "all dependencies". Whether AutoMerge applies it to weak dependencies was not run.
+Not blockers, but worth adding:
+
+* `Cliometrics` and `PolyglotFormalisms` have no `[compat]` for the weak dependencies `AMDGPU`, `CUDA`, `KernelAbstractions` and `Metal`. The AutoMerge source checks `Deps.toml` only, so this does not stop them.
+* Standard libraries without `[compat]`, such as `LinearAlgebra` or `Dates`. AutoMerge exempts these.
+* `EpistemicTypes`, `ResidualEvidenceTypes` and `ZenodoDeposits` allow `SHA = "0.7"` only. Julia 1.13 ships SHA 1.0.0, so Pkg warns and ignores the entry. `"0.7, 1"` fixes it.
 
 == The map
 
@@ -108,4 +110,14 @@ Register from the stand-alone repositories, not from `packages/` here. `REGISTRY
 
 == Loading everything together
 
-Not run yet. Results will be added here.
+Run with Julia 1.13.5 on Linux x86_64, using `Pkg.develop` on every package in one environment.
+
+. *All 44 as they are: fails.* `ExactTests` has no `src/ExactTests.jl`.
+. *42, without `ExactTests` and `Hyperpolymath`: fails.* `Axiom` limits `SMTLib` to 0.1 and it is 0.2.2.
+. *43, without `ExactTests`, with three edits in a scratch copy: resolves.* The edits were `Axiom`: `SMTLib = "0.2"`; `Hyperpolymath`: `Skein = "0.4"` and the `81dd1219-...` uuid for `JuliaPackageSpitter`.
+
+So those three edits, plus leaving out `ExactTests`, are enough for everything to resolve together. They are not made in the packages: `Axiom` and `Hyperpolymath` still need them. Whether `Axiom` works with SMTLib 0.2 was not run.
+
+=== Loading
+
+Running when this was written. Results will be added here.

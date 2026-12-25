@@ -28,7 +28,7 @@ These results describe the default branches. Fixes on the review branches are no
 
 * `ExactTests`: no `src/ExactTests.jl` and no `test/runtests.jl`. It holds only proofs, so it cannot load.
 * `CompositionalCounts`: the version is `0.1.0-DEV`. Prerelease versions are refused.
-* Names too close to one already in General, so a maintainer must agree or the name must change: `Causals` (`Causal`), `QuantumCircuit` (`QuantumCircuits`), `Axiom` (`Atom`), `SMTLib` (`MHLib`, `SASLib`, `MQLib`), `Skein` (`Skelia`, `Skia`). This used the two edit-distance rules only. The visual-distance rule was not run.
+* Names too close to one already in General, so a maintainer must agree or the name must change: `Causals` (`Causal`), `QuantumCircuit` (`QuantumCircuits`), `Axiom` (`Atom`), `SMTLib` (`MHLib`, `SASLib`, `MQLib`), `Skein` (`Skelia`, `Skia`). All five break the edit-distance rules. `Causals` (2.45) and `QuantumCircuit` (2.12) also fail the visual-distance rule, which needs more than 2.5; it was run only against names within two edits.
 
 Not blockers, but worth adding:
 
@@ -116,8 +116,40 @@ Run with Julia 1.13.5 on Linux x86_64, using `Pkg.develop` on every package in o
 . *42, without `ExactTests` and `Hyperpolymath`: fails.* `Axiom` limits `SMTLib` to 0.1 and it is 0.2.2.
 . *43, without `ExactTests`, with three edits in a scratch copy: resolves.* The edits were `Axiom`: `SMTLib = "0.2"`; `Hyperpolymath`: `Skein = "0.4"` and the `81dd1219-...` uuid for `JuliaPackageSpitter`.
 
-So those three edits, plus leaving out `ExactTests`, are enough for everything to resolve together. They are not made in the packages: `Axiom` and `Hyperpolymath` still need them. Whether `Axiom` works with SMTLib 0.2 was not run.
+So those three edits, plus leaving out `ExactTests`, are enough for everything to resolve together. They are not made in the packages: `Axiom` and `Hyperpolymath` still need them. `AxiomSMTExt` loads with SMTLib 0.2.2, but its behaviour was not tested.
 
 === Loading
 
-Running when this was written. Results will be added here.
+The packages were loaded one after another in one Julia session, in the 43-package environment above.
+
+* 38 load beside each other.
+* `ZeroInflatedCounts` loads only where R is installed, because `RCall` is a strong dependency. It failed without R, and loaded after `apt-get install r-base-core`. Whether General's AutoMerge machine has R was not checked; if it does not, the load check will fail.
+* `Cliodynamics`, and `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath`, which need it: not finished when this was written. `DifferentialEquations`, which `Cliodynamics` needs, was still compiling.
+* These extensions between the packages load: `Axiom` with `SMTLib`, `Skein` with `KnotTheory`, `CoprocessorRuntime` with `AcceleratorGate`, `EpistemicTypes` with `CoprocessorRuntime`.
+* GPU and placeholder extensions, and the packages' own test suites: not run here.
+
+=== Name clashes
+
+These 38 packages export 60 names that mean different things in two packages. Loading both is safe. After `using` both, Julia refuses the bare name and asks for `Package.name`. None of this blocks registration.
+
+[cols="2,4",options="header"]
+|===
+| Packages | Names
+| AcceleratorGate, Axiom | 46 names: the whole backend set, such as `AbstractBackend`, `CUDABackend`, `current_backend`, `set_backend!`, `detect_gpu`, `@with_backend`
+| KnotTheory, Skein | `GaussCode`, `crossing_number`, `seifert_circles`, `writhe`
+| CompositionalCounts, CompositionalDA | `bh_adjust`, `validate_counts`
+| AcceleratorGate, SiliconCore | `detect_platform`
+| Axiology, EpistemicTypes | `verify_receipt`
+| Axiom, ZenodoDeposits | `validate_metadata`
+| BowtieRisk, Exnovation | `Barrier`
+| BowtieRisk, HackenbushGames | `to_graphviz`
+| BowtieRisk, SMTLib | `evaluate`
+| CompositionalDA, EchoTypes | `Provenance`
+| ExactCounts, ResidualEvidenceTypes | `EXACT`
+|===
+
+* `Axiom` carries its own copy of the backend code, in `src/vendored/AcceleratorGateVendored.jl` and `src/backends/abstract.jl`, so its backend types are not those of `AcceleratorGate`. Depending on `AcceleratorGate` would remove 46 of the 60 clashes.
+* From the source only, not from loading: `BowtieRisk` and `InvestigativeJournalism` both export `Event`; `InvestigativeJournalism` and `PostDisciplinary` both export `vql_query`; `ZeroInflatedCounts` also exports `Provenance`.
+* `Exnovation` exports `Complex`, which hides `Base.Complex` for anyone who writes `using Exnovation`.
+* Exported but not defined: `System2` to `System5` in `ViableSystems`, and `trigger_event` in `JuliaForChildren`.
+* Method ambiguities between the 38, by `Test.detect_ambiguities`: none. Overwritten methods, with `--warn-overwrite=yes`: none reported.

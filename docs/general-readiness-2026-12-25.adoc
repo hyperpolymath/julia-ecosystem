@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= General registry readiness: how the packages fit together (2026-12-25)
+:toc: macro
+:toclevels: 2
+
+This page covers integration only: which package depends on which, what clashes, and the order to register them in.
+Reviews of each package on its own are on the branch `claude/general-ready-1225` in that package's repository.
+
+toc::[]
+
+== What was checked
+
+* `Project.toml` on the default branch of all 42 public `*.jl` repositories of hyperpolymath, plus `ZeroInflatedCounts.jl` and `ZenodoDeposits.jl` of metadatastician: 44 in all, cloned on 2026-12-25 at about 07:15 UTC.
+* The copies in `packages/` here, and `hyperpolymath/julia-professional-registry`.
+* A fresh clone of `JuliaRegistries/General` (15,105 entries) and the https://juliaregistries.github.io/RegistryCI.jl/stable/guidelines/[AutoMerge guidelines].
+
+These results describe the default branches. Fixes on the review branches are not counted.
+
+== Blockers that stop more than one package
+
+. *Names General will not auto-merge.* A name may not contain "julia" or start with "Ju". This stops `JuliaForChildren` and `JuliaPackageSpitter`, and `Hyperpolymath`, which depends on both. `JuliaForChildren` also lives in a repository called `JuliaKids.jl`, and the URL must end in `/PackageName.jl.git`. Each needs a new name, or a manual merge by a General maintainer.
+. *Placeholder weak dependencies.* `HackenbushGames` and `PolyglotFormalisms` list nine packages with made-up uuids (`11111111-1111-...` to `99999999-9999-...`): `TPUCompute`, `NPUAccel`, `DSPLibs`, `FPGASynthesis`, `VPURuntime`, `QPUInterface`, `PPUCompute`, `MathAccel`, `CryptoAccel`. None is in General. This stops both packages, and `Hyperpolymath` after them.
+. *`AcceleratorGate` is not registered.* Seven packages need it: `Cladistics`, `HackenbushGames`, `KnotTheory`, `LowLevel`, `PolyglotFormalisms`, `QuantumCircuit` and `Hyperpolymath`. `CoprocessorRuntime` has it as a weak dependency.
+. *`JuliaPackageSpitter` has two uuids.* The repository says `81dd1219-803c-8eeb-85ea-39cf86282952`. `Hyperpolymath`, the professional registry and the copy here say `772df90b-d426-497b-8682-0a765d4f8c0b`.
+. *Two version ranges miss the current version.* `Hyperpolymath` allows `Skein = "0.3"` but Skein is 0.4.0. `Axiom` allows `SMTLib = "0.1"` (weak) but SMTLib is 0.2.2.
+
+== Blockers that stop one package
+
+* `ExactTests`: no `src/ExactTests.jl` and no `test/runtests.jl`. It holds only proofs, so it cannot load.
+* `CompositionalCounts`: the version is `0.1.0-DEV`. Prerelease versions are refused.
+* `Cliometrics`: no `[compat]` for the weak dependencies `AMDGPU`, `CUDA`, `KernelAbstractions` and `Metal`.
+* `PolyglotFormalisms`: the same four, besides the nine placeholders.
+* Names too close to one already in General, so a maintainer must agree or the name must change: `Causals` (`Causal`), `QuantumCircuit` (`QuantumCircuits`), `Axiom` (`Atom`), `SMTLib` (`MHLib`, `SASLib`, `MQLib`), `Skein` (`Skelia`, `Skia`). This used the two edit-distance rules only. The visual-distance rule was not run.
+
+The compat findings on weak dependencies follow the rule "all dependencies". Whether AutoMerge applies it to weak dependencies was not run.
+
+== The map
+
+Only links between these packages are shown. "Weak" means a weak dependency.
+
+[cols="2,1,4",options="header"]
+|===
+| Package | Version | Needs
+| Axiom | 1.0.0 | SMTLib (weak)
+| Cladistics | 0.1.0 | AcceleratorGate
+| CoprocessorRuntime | 0.1.0 | AcceleratorGate (weak)
+| EpistemicTypes | 0.1.0 | CoprocessorRuntime (weak)
+| HackenbushGames | 1.1.0 | AcceleratorGate
+| InvestigativeJournalism | 0.1.1 | Causals, Cliodynamics, ZeroProb
+| KnotTheory | 1.0.1 | AcceleratorGate
+| LowLevel | 0.1.1 | AcceleratorGate, HardwareResilience, SiliconCore
+| PolyglotFormalisms | 1.1.0 | AcceleratorGate
+| PostDisciplinary | 0.1.1 | Axiology, Cladistics, Cliodynamics
+| QuantumCircuit | 0.1.1 | AcceleratorGate
+| Skein | 0.4.0 | KnotTheory (weak)
+| TradeUnionism | 0.1.0 | BowtieRisk, Exnovation, PRComms
+| Hyperpolymath | 0.1.1 | 29 packages: all in this table except CoprocessorRuntime and EpistemicTypes, plus AcceleratorGate, Axiology, BowtieRisk, Causals, Cliodynamics, Cliometrics, Exnovation, FirmwareAudit, HardwareResilience, JuliaForChildren, JuliaPackageSpitter, PRComms, SMTLib, ShellIntegration, SiliconCore, SoftwareSovereign, ViableSystems, ZeroProb
+|===
+
+The other packages need none of the 44.
+
+* Cycles: none.
+* Two packages sharing a uuid: none.
+* `[sources]` sections: none.
+* Strong dependencies missing from General, other than these packages: none.
+* None of the 44 is in General yet, by name or uuid.
+* Every repository has a `LICENSE` file with the Mozilla Public License text.
+
+== Registration order
+
+Every package in a step can go in together, once the step before it is merged in General.
+
+Step 1, needs nothing here::
+`AcceleratorGate` first, then `SMTLib`, `SiliconCore`, `HardwareResilience`, `Axiology`, `Cliodynamics`, `Causals`, `ZeroProb`, `BowtieRisk`, `Exnovation`, `PRComms` (others wait for these).
+Then in any order: `Apodeixis`, `Cliometrics`, `CompositionalCounts`, `CompositionalDA`, `ContrastFamilies`, `EchoTypes`, `ExactCounts`, `FirmwareAudit`, `MacroPower`, `Protoctist`, `ResidualEvidenceTypes`, `ShellIntegration`, `SoftwareSovereign`, `ViableSystems`, `ZenodoDeposits`, `ZeroInflatedCounts`.
+Step 2::
+`Axiom`, `Cladistics`, `CoprocessorRuntime`, `InvestigativeJournalism`, `KnotTheory`, `LowLevel`, `QuantumCircuit`, `TradeUnionism`; `HackenbushGames` and `PolyglotFormalisms` once the placeholders are gone.
+Step 3::
+`EpistemicTypes`, `PostDisciplinary`, `Skein`.
+Step 4::
+`Hyperpolymath`, last, after every one of its 29 dependencies.
+Held::
+`JuliaForChildren` and `JuliaPackageSpitter` (names), `ExactTests` (no code).
+
+The blockers above still apply inside each step.
+
+== The copies in this repository
+
+Register from the stand-alone repositories, not from `packages/` here. `REGISTRY-SUBMISSIONS.adoc` still says to register with `subdir=packages/...`. That would publish the older copies, some with the wrong uuid, and the URL would fail the `/PackageName.jl.git` rule.
+
+*Different uuid here from the stand-alone repository (11):* `Causals`, `FirmwareAudit`, `HardwareResilience`, `InvestigativeJournalism`, `JuliaPackageSpitter` (in `JuliaPackage-Reuse-Audit.jl`), `LowLevel`, `QuantumCircuit`, `SMTLib` (also nested in `Axiom.jl/packages/`), `ShellIntegration`, `SiliconCore`, `ZeroProb`.
+
+*Lower version here:* `Axiology` 0.1.0 (0.1.1), `Causals` 0.2.0 (0.2.1), `FirmwareAudit` 0.1.0 (0.1.1), `HardwareResilience` 0.1.0 (0.1.1), `Hyperpolymath` 0.1.0 (0.1.1), `InvestigativeJournalism` 0.1.0 (0.1.1), `JuliaForChildren` 0.1.0 (0.1.1), `LowLevel` 0.1.0 (0.1.1), `PostDisciplinary` 0.1.0 (0.1.1), `QuantumCircuit` 0.1.0 (0.1.1), `SMTLib` 0.2.0 (0.2.2), `ShellIntegration` 0.1.0 (0.1.1), `SiliconCore` 0.1.0 (0.1.1), `Skein` 0.3.1 (0.4.0), `ViableSystems` 0.1.0 (0.1.1), `ZeroProb` 0.1.0 (0.1.1).
+
+*Same version, but `src/` differs:* `AcceleratorGate`, `Axiom`, `BowtieRisk`, `Cliodynamics`, `Cliometrics`, `Exnovation`, `JuliaPackageSpitter`, `KnotTheory`, `PRComms`, `PolyglotFormalisms`, `SoftwareSovereign`, `TradeUnionism`.
+
+*Same version and same `src/`:* `Cladistics`, `HackenbushGames`, `MacroPower`.
+
+*Only here, with no public stand-alone repository found:* `MinixSDK` 0.1.0, `ProvenCrypto` 0.1.2 (needs `AcceleratorGate`), `Lithoglyph` 0.1.0. Each needs its own `Name.jl` repository before General. `ProvenCrypto` would go in step 2.
+
+== The professional registry
+
+`hyperpolymath/julia-professional-registry` holds 41 packages. Its uuids match the stand-alone repositories, except `JuliaPackageSpitter`.
+
+* Behind the repositories: `Axiology` 0.1.0, `EchoTypes` 0.2.0 (now 0.4.0), `JuliaForChildren` 0.1.0, `PostDisciplinary` 0.1.0, `Skein` 0.3.1 (now 0.4.0), `ViableSystems` 0.1.0.
+* Its README lists `Hyperpolymath`, `Lithoglyph`, `MacroPower`, `MinixSDK` and `ProvenCrypto`, but the registry has no entry for them.
+* Its README gives old versions for some packages, such as `KnotTheory` 0.1.0 (the entry is 1.0.1).
+
+== Loading everything together
+
+Not run yet. Results will be added here.

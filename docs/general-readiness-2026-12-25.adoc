@@ -150,9 +150,22 @@ The packages were loaded one after another in one Julia session, in the 43-packa
 
 * 38 load beside each other.
 * `ZeroInflatedCounts` loads only where R is installed, because `RCall` is a strong dependency. It failed without R, and loaded after `apt-get install r-base-core`. Whether General's AutoMerge machine has R was not checked; if it does not, the load check will fail.
-* `Cliodynamics`, and `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath`, which need it: not finished when this was written. `DifferentialEquations`, which `Cliodynamics` needs, was still compiling.
+* `Cliodynamics`, and `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath`, which need it: do not load in the shared environment. See the next section.
 * These extensions between the packages load: `Axiom` with `SMTLib`, `Skein` with `KnotTheory`, `CoprocessorRuntime` with `AcceleratorGate`, `EpistemicTypes` with `CoprocessorRuntime`.
 * GPU and placeholder extensions, and the packages' own test suites: not run here.
+
+=== Why Cliodynamics does not load beside the others
+
+`Cliodynamics` needs `DifferentialEquations`, which needs `LinearSolve`. In the shared environment Pkg picks `LinearSolve` 2.39.1, which fails to compile on Julia 1.13.5 (`KLU cannot factor an empty matrix`). `InvestigativeJournalism`, `PostDisciplinary` and `Hyperpolymath` fail with it.
+
+The old version comes from `SoftwareSovereign`, which allows only `LMDB = "0.2"`. LMDB 0.2 needs an old `CEnum`, and that holds back the whole solver stack. `Cliodynamics` with `LMDB` 0.2 gets `LinearSolve` 2.39.1; without it, 3.87.0. The other packages tried beside `Cliodynamics` did not cause this. `TradeUnionism` could not be tried on its own.
+
+Two fixes, each tried in a scratch copy only:
+
+* *`SoftwareSovereign`: `LMDB = "0.2, 2, 3"`.* Its tests give the same result with LMDB 3.0.2 as with 0.2.1: 108 pass and 10 error both times. The 10 errors are `LICENSE_GROUPS` and `LicenseCategory` not being defined in `test/e2e_test.jl` and `test/property_test.jl`. They need their own fix.
+* *`Cliodynamics`: depend on `OrdinaryDiffEqTsit5` instead of `DifferentialEquations`.* It uses only `ODEProblem`, `solve` and `Tsit5`. This takes two lines in `Project.toml` and one `using` line. Its test suite passes, and the environment drops from 263 packages to 119.
+
+The second is the better fix, and both are worth making. The load of all four with the second fix was still running when this was written.
 
 === Name clashes
 

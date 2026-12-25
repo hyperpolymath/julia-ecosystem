@@ -16,6 +16,32 @@ toc::[]
 
 These results describe the default branches. Fixes on the review branches are not counted.
 
+== Update: the review branches at 07:43 UTC
+
+The rest of this page describes the default branches at 07:15 UTC. By 07:43 UTC, 22 repositories had a `claude/general-ready-1225` branch. This section takes that branch where there is one, and the default branch otherwise.
+
+*Fixed on the branches, not yet merged:*
+
+* `HackenbushGames` no longer lists the nine placeholder dependencies.
+* `Axiom` allows `SMTLib = "0.1, 0.2"`, and `Hyperpolymath` allows `Skein = "0.3, 0.4"`.
+* `Hyperpolymath` uses the uuid for `JuliaPackageSpitter` that its repository has. The professional registry still has the old one.
+* `JuliaForChildren` now defines the `trigger_event` it exports.
+
+*Still blocking:*
+
+* `PolyglotFormalisms` still lists the nine placeholder dependencies, so `Hyperpolymath` is still blocked by it.
+* The names of `JuliaForChildren` and `JuliaPackageSpitter`.
+* `ExactTests` has no code, and `CompositionalCounts` is still `0.1.0-DEV`.
+* The five names that are too close to one in General.
+
+*Results:*
+
+* All 43 packages other than `ExactTests` now resolve in one environment, with no edits.
+* 39 of them load in one session, including `ZeroInflatedCounts` with R installed. The other four are the ones that need `DifferentialEquations`; see "Loading".
+* The clash count is still 60 names.
+
+The registration order is unchanged.
+
 == Blockers that stop more than one package
 
 . *Names General will not auto-merge.* A name may not contain "julia" or start with "Ju". This stops `JuliaForChildren` and `JuliaPackageSpitter`, and `Hyperpolymath`, which depends on both. `JuliaForChildren` also lives in a repository called `JuliaKids.jl`, and the URL must end in `/PackageName.jl.git`. Each needs a new name, or a manual merge by a General maintainer.

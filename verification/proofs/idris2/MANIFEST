@@ -1,0 +1,22 @@
+# Idris2 proof manifest, read by scripts/check-proofs.sh idris2
+# Format: <source-root>|<module-relative-to-source-root>|gated|quarantine|<note>
+# gated = must compile. quarantine = known-broken, must keep failing.
+# Every .idr file under a source root named here must be listed.
+packages/Axiom.jl/packages/SMTLib.jl/src/abi|Abi/Foreign.idr|gated|
+packages/Axiom.jl/packages/SMTLib.jl/src/abi|Abi/Layout.idr|gated|
+packages/Axiom.jl/packages/SMTLib.jl/src/abi|Abi/Types.idr|gated|
+packages/BowtieRisk.jl/src/abi|Abi/Foreign.idr|gated|
+packages/BowtieRisk.jl/src/abi|Abi/Layout.idr|gated|
+packages/BowtieRisk.jl/src/abi|Abi/Types.idr|gated|
+packages/Cliodynamics.jl/src/abi|Abi/Foreign.idr|gated|
+packages/Cliodynamics.jl/src/abi|Abi/Layout.idr|gated|
+packages/Cliodynamics.jl/src/abi|Abi/Types.idr|gated|
+packages/Cliometrics.jl/src/abi|Abi/Foreign.idr|gated|
+packages/Cliometrics.jl/src/abi|Abi/Layout.idr|gated|
+packages/Cliometrics.jl/src/abi|Abi/Types.idr|gated|
+packages/Skein.jl/src/abi|Foreign.idr|quarantine| Types.idr does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
+packages/Skein.jl/src/abi|Layout.idr|quarantine| Types.idr does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
+packages/Skein.jl/src/abi|Types.idr|quarantine| does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
+packages/SMTLib.jl/src/abi|Abi/Foreign.idr|gated|
+packages/SMTLib.jl/src/abi|Abi/Layout.idr|gated|
+packages/SMTLib.jl/src/abi|Abi/Types.idr|gated|

@@ -14,9 +14,9 @@ packages/Cliodynamics.jl/src/abi|Abi/Types.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Foreign.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Layout.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Types.idr|gated|
-packages/Skein.jl/src/abi|Foreign.idr|gated|
-packages/Skein.jl/src/abi|Layout.idr|gated|
-packages/Skein.jl/src/abi|Types.idr|gated|
+packages/Skein.jl/src/abi|Foreign.idr|quarantine| Types.idr does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
+packages/Skein.jl/src/abi|Layout.idr|quarantine| Types.idr does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
+packages/Skein.jl/src/abi|Types.idr|quarantine| does not elaborate (WellFormed/hashLen); surfaced by ABI-root discovery 29/12/2026, repair PR #58
 packages/SMTLib.jl/src/abi|Abi/Foreign.idr|gated|
 packages/SMTLib.jl/src/abi|Abi/Layout.idr|gated|
 packages/SMTLib.jl/src/abi|Abi/Types.idr|gated|

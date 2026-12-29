@@ -88,7 +88,7 @@ for t in bash sed grep find sort comm mktemp cat head dirname basename rm tr cut
     [ -n "$p" ] && ln -s "$p" "$BASEBIN/$t"
 done
 FAKEBIN="$WORK/fakebin"; mkdir -p "$FAKEBIN"
-for t in coqc lean agda; do
+for t in coqc lean agda idris2; do
     cat >"$FAKEBIN/$t" <<'FAKE'
 #!/usr/bin/env bash
 if [ "${1:-}" = "--version" ]; then echo "fake 0"; exit 0; fi
@@ -101,6 +101,8 @@ if [ "$(basename "$0")" = agda ]; then
 fi
 f="${@: -1}"
 if grep -q BROKEN "$f" 2>/dev/null; then echo "error: fake compile failure in $f"; exit 1; fi
+# The gate asks idris2's REPL for holes; the fake answers as a clean module does.
+if [ "$(basename "$0")" = idris2 ]; then echo "No holes"; fi
 if grep -q SILENTERR "$f" 2>/dev/null; then echo "error: fake reports an error but exits 0"; exit 0; fi
 exit 0
 FAKE
@@ -159,6 +161,30 @@ if bash "$d/scripts/scan-dangerous.sh" "$d/unsafe.idr" >/dev/null; then
     exit 1
 fi
 echo "  PASS  scanner matches the literal dot in Obj.magic"
+
+d="$(fixture doccomment)"
+printf 'module Doc\n||| This proof does not use believe_me or assert_total.\n  ||| No partial, covering or postulate either.\nok : 1 = 1\nok = Refl\n' > "$d/doc.idr"
+bash "$d/scripts/scan-dangerous.sh" "$d/doc.idr" >/dev/null
+printf 'module Doc\nbad : 1 = 2\nbad = believe_me () ||| documented, but still used\n' > "$d/used.idr"
+if bash "$d/scripts/scan-dangerous.sh" "$d/used.idr" >/dev/null; then
+    echo "FAIL: scanner let believe_me hide behind a documentation comment" >&2
+    exit 1
+fi
+echo "  PASS  scanner strips Idris2 ||| documentation comments, not code before them"
+
+# ABI roots are discovered from the tree, not only from MANIFEST entries:
+# losing the MANIFEST must fail, and an unlisted ABI module must fail coverage.
+d="$(fixture abinomanifest)"; mkdir -p "$d/packages/BowtieRisk.jl/src/abi/Abi"
+echo 'module Abi.Types' > "$d/packages/BowtieRisk.jl/src/abi/Abi/Types.idr"
+run "Idris2 package ABI source requires a MANIFEST" 1 "$d" idris2 no "has no MANIFEST"
+
+d="$(fixture abiunlisted)"; mkdir -p "$d/packages/BowtieRisk.jl/src/abi/Abi" "$d/verification/proofs/idris2"
+echo 'module Abi.Types' > "$d/packages/BowtieRisk.jl/src/abi/Abi/Types.idr"
+echo 'module Abi.Layout' > "$d/packages/BowtieRisk.jl/src/abi/Abi/Layout.idr"
+echo 'packages/BowtieRisk.jl/src/abi|Abi/Types.idr|gated|' > "$d/verification/proofs/idris2/MANIFEST"
+run "an ABI module absent from the MANIFEST fails coverage" 1 "$d" idris2 yes "absent from"
+echo 'packages/BowtieRisk.jl/src/abi|Abi/Layout.idr|gated|' >> "$d/verification/proofs/idris2/MANIFEST"
+run "listed package ABI modules pass" 0 "$d" idris2 yes "RESULT: PASS"
 
 d="$(fixture agdaflags)"; mkdir -p "$d/verification/proofs/agda"; echo 'module A where' >"$d/verification/proofs/agda/A.agda"
 echo 'verification/proofs/agda|A.agda|gated|' >"$d/verification/proofs/agda/MANIFEST"

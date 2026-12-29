@@ -28,8 +28,9 @@
 # NOT SEEN: axioms that an imported library declares, and a Coq `Variable` or
 # `Hypothesis` outside a section. Those need the prover's own axiom report.
 #
-# Comment syntax handled: `--` line + `{- -}` block (Idris2/Agda), `--` line +
-# `/- -/` block (Lean4), `(* *)` block (Coq).  Comment bodies are blanked in place, so reported line
+# Comment syntax handled: `--` line + `{- -}` block (Idris2/Agda), `|||`
+# documentation line (Idris2), `--` line + `/- -/` block (Lean4), `(* *)`
+# block (Coq).  Comment bodies are blanked in place, so reported line
 # numbers still match the source.
 #
 # Usage: scan-dangerous.sh [FILE...]   (paths relative to the repo root)
@@ -97,14 +98,15 @@ allowed_axioms() {
 
 # Blank comment content while preserving line count (so grep -n stays accurate).
 strip_comments() {
-  local ext="${1##*.}" lc bo bc
+  local ext="${1##*.}" lc lc2 bo bc
   case "$ext" in
-    idr|agda)      lc='--'; bo='{-'; bc='-}' ;;   # line + block comments
-    lean)          lc='--'; bo='/-'; bc='-/' ;;   # line + block comments
-    v)             lc='';   bo='(*'; bc='*)' ;;   # Coq block comments only
-    *)             lc='';   bo='';   bc=''   ;;
+    idr)           lc='--'; lc2='|||'; bo='{-'; bc='-}' ;;  # + documentation comments
+    agda)          lc='--'; lc2='';    bo='{-'; bc='-}' ;;  # line + block comments
+    lean)          lc='--'; lc2='';    bo='/-'; bc='-/' ;;  # line + block comments
+    v)             lc='';   lc2='';    bo='(*'; bc='*)' ;;  # Coq block comments only
+    *)             lc='';   lc2='';    bo='';   bc=''   ;;
   esac
-  awk -v patterns="$(patterns_for "$1")" -v lc="$lc" -v bo="$bo" -v bc="$bc" '
+  awk -v patterns="$(patterns_for "$1")" -v lc="$lc" -v lc2="$lc2" -v bo="$bo" -v bc="$bc" '
     BEGIN { inblk = 0 }
     {
       line = $0; out = ""; i = 1; n = length(line)
@@ -116,6 +118,8 @@ strip_comments() {
           inblk = 1; i += length(bo)
         } else if (lc != "" && substr(line,i,length(lc)) == lc) {
           break                       # rest of the line is a line-comment
+        } else if (lc2 != "" && substr(line,i,length(lc2)) == lc2) {
+          break                       # rest of the line is a documentation comment
         } else {
           out = out substr(line,i,1); i++
         }

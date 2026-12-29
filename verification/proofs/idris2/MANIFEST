@@ -14,6 +14,9 @@ packages/Cliodynamics.jl/src/abi|Abi/Types.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Foreign.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Layout.idr|gated|
 packages/Cliometrics.jl/src/abi|Abi/Types.idr|gated|
+packages/Skein.jl/src/abi|Foreign.idr|gated|
+packages/Skein.jl/src/abi|Layout.idr|gated|
+packages/Skein.jl/src/abi|Types.idr|gated|
 packages/SMTLib.jl/src/abi|Abi/Foreign.idr|gated|
 packages/SMTLib.jl/src/abi|Abi/Layout.idr|gated|
 packages/SMTLib.jl/src/abi|Abi/Types.idr|gated|

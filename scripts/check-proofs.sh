@@ -22,8 +22,10 @@
 #   3. Path-filtered CI that only looked at one directory — nothing checked the
 #      rest.  Here, a proof file present on disk but absent from the MANIFEST is
 #      an ERROR, so new proofs are gated by default, not by remembering.  The
-#      scan covers verification/proofs/<prover>/ and every source root the
-#      MANIFEST names, and an entry must name a .<ext> source with status
+#      scan covers verification/proofs/<prover>/, every source root the
+#      MANIFEST names, and (for idris2) every packages/.../src/abi root found
+#      in the tree, whether or not the MANIFEST names it; an entry must name
+#      a .<ext> source with status
 #      gated or quarantine, so a quarantined README cannot pass as a proof.
 #   4. `idris2 --check X && ok` — `idris2 --check` EXITS 0 ON A MISSING IMPORT
 #      (verified against 0.7.0) while printing `Error: ...`.  Testing the exit
@@ -143,6 +145,18 @@ if [[ "$PROVER" == idris2 ]]; then
   for dir in src/interface .machine_readable/coaptation/core; do
     if [[ -d "$dir" ]]; then proof_roots+=("$dir"); fi
   done
+  # The gated ABI modules live under packages/.../src/abi, not under any
+  # conventional root above. Discover those roots from the tree itself,
+  # independently of MANIFEST entries, so deleting the MANIFEST fails
+  # instead of silently removing every ABI proof from the gate, and a new
+  # ABI module in a package the MANIFEST does not name yet is caught by
+  # the coverage scan below rather than passing unlisted.
+  if [[ -d packages ]]; then
+    while IFS= read -r dir; do
+      proof_roots+=("$dir")
+    done < <(find packages -type d -path '*/src/abi' \
+               -not -path '*/build/*' -not -path '*/.git/*' | sort -u)
+  fi
 fi
 if [[ ! -e "$MANIFEST_FILE" && ! -L "$MANIFEST_FILE" ]]; then
   for dir in "${proof_roots[@]}"; do
